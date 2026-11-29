@@ -52,7 +52,7 @@ allPassed &= runTest('Valid MCP with own variables', {
   command: 'node',
   args: ['server.js', '--token', '${TOKEN}'],
   variables: [
-    { name: 'TOKEN', description: 'Auth token', required: true }
+    { name: 'TOKEN', description: 'Auth token', default: 'dev-token', required: true }
   ]
 }, {}, true);
 
@@ -93,6 +93,26 @@ allPassed &= runTest('Invalid: variable name pattern in mcp.json variables', {
     { name: 'invalid-name', description: 'Invalid', required: true }
   ]
 }, {}, false);
+
+// Invalid: required MCP variable unset with no default
+allPassed &= runTest('Invalid: required MCP variable unset no default', {
+  name: 'test-server',
+  command: 'node',
+  args: ['server.js'],
+  variables: [
+    { name: 'REQUIRED_UNSET_VAR_XYZ', description: 'Must be provided', required: true }
+  ]
+}, {}, false);
+
+// Valid: required MCP variable has a default
+allPassed &= runTest('Valid: required MCP variable with default', {
+  name: 'test-server',
+  command: 'node',
+  args: ['server.js'],
+  variables: [
+    { name: 'REQUIRED_DEFAULT_VAR_XYZ', description: 'Has default', default: 'fallback', required: true }
+  ]
+}, {}, true);
 
 console.log(allPassed ? '\nAll tests passed!' : '\nSome tests failed!');
 process.exit(allPassed ? 0 : 1);
