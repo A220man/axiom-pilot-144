@@ -107,6 +107,15 @@ function validateMcpConfig(mcpPath, pluginVariables = {}) {
         errors.push(`Undefined variable placeholder: ${placeholder} (not declared in plugin variables or mcp.json variables)`);
       }
     }
+
+    // Required MCP variables must be satisfiable (env set or default present)
+    if (Array.isArray(mcp.variables)) {
+      for (const v of mcp.variables) {
+        if (v && v.required && !process.env[v.name] && v.default === undefined) {
+          errors.push(`Required variable "${v.name}" is not set in the environment and has no default`);
+        }
+      }
+    }
   }
 
   return { valid: valid && errors.length === 0, errors };

@@ -69,6 +69,18 @@ function validateMcp(mcpPath, pluginVariables = {}) {
         });
       }
     }
+
+    // Required MCP variables must be satisfiable (env set or default present)
+    if (Array.isArray(mcp.variables)) {
+      for (const v of mcp.variables) {
+        if (v && v.required && !process.env[v.name] && v.default === undefined) {
+          errors.push({
+            instancePath: '',
+            message: `Required variable "${v.name}" is not set in the environment and has no default`
+          });
+        }
+      }
+    }
   }
 
   return { valid: valid && errors.length === 0, errors, mcp };
