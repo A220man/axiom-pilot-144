@@ -183,6 +183,10 @@ function checkPaths(plugin, pluginDir) {
   for (const field of fields) {
     if (plugin[field]) {
       for (const item of plugin[field]) {
+        if (path.isAbsolute(item) || item.split(/[\\/]/).includes('..')) {
+          errors.push(`${field}/${item}: must be a relative path inside the plugin directory, got "${item}"`);
+          continue;
+        }
         const itemPath = path.join(pluginDir, item);
         if (!fs.existsSync(itemPath)) {
           errors.push(`${field}/${item}: directory not found at ${itemPath}`);
