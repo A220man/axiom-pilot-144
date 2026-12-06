@@ -917,5 +917,40 @@ allPassed &= runTest('Valid nested logo path', {
   'assets/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
 }, true, { API_KEY: 'test-key' });
 
+// Invalid component path (parent directory traversal escapes the plugin directory)
+allPassed &= runTest('Invalid component path traversal', {
+  name: 'test-plugin',
+  version: '1.0.0',
+  displayName: 'Test Plugin',
+  description: 'A test plugin',
+  skills: ['../escape-skill']
+}, {
+  'escape-skill/SKILL.md': `---\nname: escape-skill\ndescription: A skill outside the plugin\n---\n`
+}, false, { API_KEY: 'test-key' });
+
+// Invalid component path (absolute path)
+allPassed &= runTest('Invalid component absolute path', {
+  name: 'test-plugin',
+  version: '1.0.0',
+  displayName: 'Test Plugin',
+  description: 'A test plugin',
+  agents: ['/etc']
+}, {}, false, { API_KEY: 'test-key' });
+
+// Valid nested component path (subdirectory inside the plugin directory)
+allPassed &= runTest('Valid nested component path', {
+  name: 'test-plugin',
+  version: '1.0.0',
+  displayName: 'Test Plugin',
+  description: 'A test plugin',
+  mcpServers: ['servers/test-server']
+}, {
+  'servers/test-server/mcp.json': JSON.stringify({
+    name: 'test-server',
+    command: 'node',
+    args: ['server.js']
+  }, null, 2)
+}, true, { API_KEY: 'test-key' });
+
 console.log(allPassed ? '\nAll tests passed!' : '\nSome tests failed!');
 process.exit(allPassed ? 0 : 1);
