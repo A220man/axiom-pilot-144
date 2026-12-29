@@ -71,7 +71,7 @@
       "type": "string",
       "description": "Path to plugin logo image file, relative to the plugin directory.",
       "minLength": 1,
-      "pattern": "^(?!\\/)(?!.*\\/\\.\\.\\/).+$"
+      "pattern": "^(?!\\/)(?!\\.\\./)(?!.*\\/\\.\\.\\/).+$"
     },
     "rules": {
       "type": "array",
